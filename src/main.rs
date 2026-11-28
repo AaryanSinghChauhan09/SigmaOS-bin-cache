@@ -45,6 +45,8 @@ enum Commands {
     },
     /// Show entry metadata.
     Show { slug: String },
+    /// Cache statistics (entries, bytes, hits, signed).
+    Stats,
     /// Evict an entry.
     Evict { slug: String },
     /// Require signatures on fetch.
@@ -150,6 +152,18 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                     std::process::exit(1);
                 }
             }
+        }
+        Commands::Stats => {
+            let c = load(&r)?;
+            let n = c.entries.len();
+            let bytes: u64 = c.entries.values().map(|e| e.size).sum();
+            let hits: u64 = c.entries.values().map(|e| e.hits).sum();
+            let signed = c.entries.values().filter(|e| e.signature.is_some()).count();
+            println!("entries: {}", n);
+            println!("payload bytes: {}", bytes);
+            println!("total hits: {}", hits);
+            println!("signed: {}", signed);
+            println!("require_signatures: {}", c.require_signatures);
         }
         Commands::Evict { slug } => {
             let mut c = load(&r)?;
