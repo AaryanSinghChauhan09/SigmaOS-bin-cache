@@ -1,8 +1,6 @@
 # SigmaOS-bin-cache
 
-SigmaOS component: **bin-cache** — Debian-style release bin-cache
-(stable/testing/unstable + updates/security) with apt-style pin
-priorities, per DISTRO_INSPIRATION_PLAN.
+SigmaOS component: **bin-cache** — content-addressed binary package cache. Ports build from source once; the payload is stored keyed by content hash + build metadata (toolchain, source revision, flags). Later installs fetch the cached binary — verified by SHA-256 and an optional detached signature record — instead of rebuilding. Atomic tmp+rename writes; corrupted entries are evicted on read.
 
 ## Structure
 
@@ -32,17 +30,4 @@ Related SigmaOS **Package Management** repositories:
 - [SigmaOS-rollback](../SigmaOS-rollback/README.md) — SigmaOS transactional rollback manager
 - [SigmaOS-atomic-root](../SigmaOS-atomic-root/README.md) — SigmaOS atomic root updates
 - [SigmaOS-efi-boot](../SigmaOS-efi-boot/README.md) — SigmaOS EFI boot integration
-- [SigmaOS-ports](../SigmaOS-ports/README.md) — SigmaOS ports tree
-- [SigmaOS-build-system](../SigmaOS-build-system/README.md) — SigmaOS package build system
-- [SigmaOS-pkg-solver](../SigmaOS-pkg-solver/README.md) — SigmaOS dependency solver
-- [SigmaOS-crypto-keys](../SigmaOS-crypto-keys/README.md) — SigmaOS key management
-- [SigmaOS-update-system](../SigmaOS-update-system/README.md) — SigmaOS rolling-release update manager
-- [SigmaOS-rollback](../SigmaOS-rollback/README.md) — SigmaOS transactional rollback manager
-- [SigmaOS-atomic-root](../SigmaOS-atomic-root/README.md) — SigmaOS atomic root updates
-- [SigmaOS-efi-boot](../SigmaOS-efi-boot/README.md) — SigmaOS EFI boot integration
-- [SigmaOS-ports](../SigmaOS-ports/README.md) — SigmaOS ports tree
-- [SigmaOS-build-system](../SigmaOS-build-system/README.md) — SigmaOS package build system
-- [SigmaOS-pkg-solver](../SigmaOS-pkg-solver/README.md) — SigmaOS dependency solver
-- [SigmaOS-crypto-keys](../SigmaOS-crypto-keys/README.md) — SigmaOS key management
 - [SigmaOS-recovery-system](../SigmaOS-recovery-system/README.md) — SigmaOS snapshot & recovery utility
-- [SigmaOS-rollback](../SigmaOS-rollback/README.md) — SigmaOS transactional rollback manager
