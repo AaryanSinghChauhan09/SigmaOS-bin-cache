@@ -372,4 +372,12 @@ mod tests {
         assert!(c.entries.is_empty());
         assert!(!p.exists());
     }
+
+    #[test]
+    fn default_root_returns_path() {
+        let root = BinCache::default_root();
+        assert!(root.is_some());
+        let path = root.unwrap();
+        assert!(path.to_string_lossy().contains("bin-cache"));
+    }
 }
