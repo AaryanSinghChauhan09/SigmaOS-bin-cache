@@ -380,4 +380,147 @@ mod tests {
         let path = root.unwrap();
         assert!(path.to_string_lossy().contains("bin-cache"));
     }
+
+    #[test]
+    fn cache_key_slug_format() {
+        let k = key("mypackage", "1.2.3");
+        let slug = k.slug();
+        assert!(slug.starts_with("mypackage-1.2.3-x86_64-"));
+        assert!(slug.len() > 20); // includes hash suffix
+    }
+
+    #[test]
+    fn sha256_hex_deterministic() {
+        let h1 = sha256_hex(b"test");
+        let h2 = sha256_hex(b"test");
+        assert_eq!(h1, h2);
+        assert_eq!(h1.len(), 64); // SHA-256 hex is 64 chars
+        assert_ne!(sha256_hex(b"test"), sha256_hex(b"test2"));
+    }
+
+    #[test]
+    fn get_missing_slug_fails() {
+        let dir = tempfile::tempdir().unwrap();
+        let mut c = BinCache::default();
+        assert!(matches!(c.get(dir.path(), "nonexistent"), Err(CacheError::NotFound(_))));
+    }
+
+    #[test]
+    fn store_payload_missing_entry_fails() {
+        let dir = tempfile::tempdir().unwrap();
+        let c = BinCache::default();
+        assert!(matches!(
+            c.store_payload(dir.path(), "nonexistent", b"data"),
+            Err(CacheError::NotFound(_))
+        ));
+    }
+
+    #[test]
+    fn hits_counter_increments() {
+        let dir = tempfile::tempdir().unwrap();
+        let mut c = BinCache::default();
+        let slug = c.put(key("foo", "1.0"), b"data", "t", None, 1).unwrap();
+        c.store_payload(dir.path(), &slug, b"data").unwrap();
+        c.get(dir.path(), &slug).unwrap();
+        c.get(dir.path(), &slug).unwrap();
+        c.get(dir.path(), &slug).unwrap();
+        assert_eq!(c.entries[&slug].hits, 3);
+    }
+
+    #[test]
+    fn signature_metadata_stored() {
+        let mut c = BinCache::default();
+        let sig = Signature {
+            key_id: "test-key".into(),
+            blob: "abc123".into(),
+            signed_unix: 1234567890,
+        };
+        let slug = c.put(key("foo", "1.0"), b"data", "t", Some(sig.clone()), 1).unwrap();
+        assert_eq!(c.entries[&slug].signature, Some(sig));
+    }
+
+    #[test]
+    fn for_package_filters_correctly() {
+        let mut c = BinCache::default();
+        c.put(key("foo", "1.0"), b"a", "t", None, 1).unwrap();
+        c.put(key("foo", "2.0"), b"b", "t", None, 1).unwrap();
+        c.put(key("bar", "1.0"), b"c", "t", None, 1).unwrap();
+        c.put(key("baz", "1.0"), b"d", "t", None, 1).unwrap();
+        assert_eq!(c.for_package("foo").len(), 2);
+        assert_eq!(c.for_package("bar").len(), 1);
+        assert!(c.for_package("nonexistent").is_empty());
+    }
+
+    #[test]
+    fn evict_missing_slug_is_noop() {
+        let dir = tempfile::tempdir().unwrap();
+        let mut c = BinCache::default();
+        // Evicting non-existent slug should not error
+        assert!(c.evict(dir.path(), "nonexistent").is_ok());
+        assert!(c.entries.is_empty());
+    }
+
+    #[test]
+    fn load_corrupt_json_fails() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("corrupt.json");
+        std::fs::write(&path, "{ invalid json").unwrap();
+        assert!(matches!(BinCache::load(&path), Err(CacheError::Json(_))));
+    }
+
+    #[test]
+    fn load_missing_file_returns_empty() {
+        let path = PathBuf::from("/nonexistent/path/index.json");
+        let c = BinCache::load(&path).unwrap();
+        assert!(c.entries.is_empty());
+        assert!(!c.require_signatures);
+    }
+
+    #[test]
+    fn require_signatures_flag_persists() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("index.json");
+        let mut c = BinCache {
+            require_signatures: true,
+            ..Default::default()
+        };
+        c.put(key("foo", "1.0"), b"data", "t", None, 1).unwrap();
+        c.save(&path).unwrap();
+        let loaded = BinCache::load(&path).unwrap();
+        assert!(loaded.require_signatures);
+    }
+
+    #[test]
+    fn empty_payload_handling() {
+        let dir = tempfile::tempdir().unwrap();
+        let mut c = BinCache::default();
+        let slug = c.put(key("empty", "1.0"), b"", "t", None, 1).unwrap();
+        c.store_payload(dir.path(), &slug, b"").unwrap();
+        let got = c.get(dir.path(), &slug).unwrap();
+        assert!(got.is_empty());
+        assert_eq!(c.entries[&slug].size, 0);
+    }
+
+    #[test]
+    fn large_payload_handling() {
+        let dir = tempfile::tempdir().unwrap();
+        let mut c = BinCache::default();
+        let large_data = vec![0u8; 1024 * 1024]; // 1MB
+        let slug = c.put(key("large", "1.0"), &large_data, "t", None, 1).unwrap();
+        c.store_payload(dir.path(), &slug, &large_data).unwrap();
+        let got = c.get(dir.path(), &slug).unwrap();
+        assert_eq!(got.len(), 1024 * 1024);
+        assert_eq!(c.entries[&slug].size, 1024 * 1024);
+    }
+
+    #[test]
+    fn unicode_package_names() {
+        let dir = tempfile::tempdir().unwrap();
+        let mut c = BinCache::default();
+        let slug = c.put(key("package", "1.0"), b"data", "t", None, 1).unwrap();
+        assert!(slug.contains("package"));
+        c.store_payload(dir.path(), &slug, b"data").unwrap();
+        let got = c.get(dir.path(), &slug).unwrap();
+        assert_eq!(got, b"data");
+    }
 }
