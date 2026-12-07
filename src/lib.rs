@@ -402,7 +402,10 @@ mod tests {
     fn get_missing_slug_fails() {
         let dir = tempfile::tempdir().unwrap();
         let mut c = BinCache::default();
-        assert!(matches!(c.get(dir.path(), "nonexistent"), Err(CacheError::NotFound(_))));
+        assert!(matches!(
+            c.get(dir.path(), "nonexistent"),
+            Err(CacheError::NotFound(_))
+        ));
     }
 
     #[test]
@@ -435,7 +438,9 @@ mod tests {
             blob: "abc123".into(),
             signed_unix: 1234567890,
         };
-        let slug = c.put(key("foo", "1.0"), b"data", "t", Some(sig.clone()), 1).unwrap();
+        let slug = c
+            .put(key("foo", "1.0"), b"data", "t", Some(sig.clone()), 1)
+            .unwrap();
         assert_eq!(c.entries[&slug].signature, Some(sig));
     }
 
@@ -506,7 +511,9 @@ mod tests {
         let dir = tempfile::tempdir().unwrap();
         let mut c = BinCache::default();
         let large_data = vec![0u8; 1024 * 1024]; // 1MB
-        let slug = c.put(key("large", "1.0"), &large_data, "t", None, 1).unwrap();
+        let slug = c
+            .put(key("large", "1.0"), &large_data, "t", None, 1)
+            .unwrap();
         c.store_payload(dir.path(), &slug, &large_data).unwrap();
         let got = c.get(dir.path(), &slug).unwrap();
         assert_eq!(got.len(), 1024 * 1024);
