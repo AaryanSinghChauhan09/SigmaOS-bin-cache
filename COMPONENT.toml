@@ -9,7 +9,7 @@ version = "0.1.0"
 format = "source"
 id = "sigmaos-bin-cache"
 license = "GPL-3.0-or-later"
-description = ""
+description = "Content-addressed binary package cache with SHA-256 verification."
 
 [component.metadata]
 category = "sigmaos"
