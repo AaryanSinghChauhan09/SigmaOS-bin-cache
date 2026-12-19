@@ -1,6 +1,6 @@
 ---
 name: sigmaos-bin-cache-maintenance
-description: Maintain SigmaOS-bin-cache (sigmaos): Content-addressed binary package cache with SHA-256 verification.
+description: "Maintain SigmaOS-bin-cache (sigmaos): Content-addressed binary package cache with SHA-256 verification."
 ---
 
 # SigmaOS-bin-cache Maintenance & Parity Skill
