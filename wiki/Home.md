@@ -1,6 +1,6 @@
 # SigmaOS-bin-cache
 
-SigmaOS -bin-cache component.
+Content-addressed binary package cache with SHA-256 verification.
 
 ## Overview
 
