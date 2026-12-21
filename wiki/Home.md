@@ -4,7 +4,7 @@ Content-addressed binary package cache with SHA-256 verification.
 
 ## Overview
 
-`SigmaOS-bin-cache` is a SigmaOS component repository. It follows the fleet-wide
+`SigmaOS-bin-cache` — Content-addressed binary package cache with SHA-256 verification. It follows the fleet-wide
 engineering principles: single responsibility, fail-fast errors, secure
 defaults, AAA-tested code, and SigmaOS identity only.
 
