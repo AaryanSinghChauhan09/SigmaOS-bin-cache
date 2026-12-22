@@ -3,7 +3,7 @@ name = "sigmaos-bin-cache"
 version = "0.1.0"
 edition = "2021"
 license = "GPL-3.0-or-later"
-description = "SigmaOS signed reproducible binary package cache"
+description = "Content-addressed binary package cache with SHA-256 verification."
 
 [dependencies]
 serde = { version = "1.0", features = ["derive"] }
