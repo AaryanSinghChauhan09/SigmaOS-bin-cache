@@ -8,6 +8,7 @@ kind = "cache"
 version = "0.1.0"
 format = "source"
 id = "sigmaos-bin-cache"
+language = "rust"
 license = "GPL-3.0-or-later"
 description = "Content-addressed binary package cache with SHA-256 verification."
 
